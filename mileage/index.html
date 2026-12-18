@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#090d14">
+<title>潔承汽車｜監理站里程查詢</title>
+<style>
+:root{color-scheme:dark;--bg:#090d14;--panel:#111a27;--line:#263449;--muted:#91a0b5;--text:#eef4ff;--blue:#2695ee;--green:#42c98a;--red:#ff7373}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at top,#14243a 0,#090d14 58%);color:var(--text);font-family:system-ui,-apple-system,"Noto Sans TC",sans-serif}
+.wrap{max-width:760px;margin:auto;padding:30px 18px 60px}.brand{font-weight:800;letter-spacing:.05em;color:#dceeff}.tag{font-size:12px;color:#a8d7ff;border:1px solid #31587c;padding:6px 10px;border-radius:99px}
+header{display:flex;justify-content:space-between;align-items:center;margin-bottom:32px;gap:12px}h1{font-size:clamp(27px,5vw,40px);margin:0 0 10px}p{color:var(--muted);line-height:1.7}.panel{margin-top:24px;background:linear-gradient(145deg,#131e2d,#0f1723);border:1px solid var(--line);border-radius:20px;padding:22px;box-shadow:0 18px 50px #0005}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.field label{display:block;color:var(--muted);font-size:13px;margin-bottom:8px}input,select{width:100%;padding:14px 13px;border-radius:11px;border:1px solid #34465e;background:#0a111c;color:var(--text);font:inherit;outline:none}input:focus,select:focus{border-color:var(--blue)}
+button{width:100%;margin-top:18px;border:0;border-radius:12px;padding:15px;background:linear-gradient(100deg,#1676c5,#2695ee);color:white;font:700 16px inherit;cursor:pointer}button:disabled{opacity:.5;cursor:not-allowed}
+.note{font-size:13px;background:#172435;border:1px solid #2c4058;padding:12px 14px;border-radius:12px;margin-top:18px;color:#b9c8da}
+.progress{height:8px;background:#263449;border-radius:99px;overflow:hidden;margin:12px 0}.bar{height:100%;width:0;background:var(--blue);transition:width .2s}
+.status{margin-top:18px;padding:15px;border-radius:12px;background:#0b1420;border:1px solid var(--line);line-height:1.7}.muted{color:var(--muted);font-size:13px}.result{display:none;margin-top:18px}.records{width:100%;border-collapse:collapse;margin-top:10px}.records th,.records td{text-align:left;padding:11px 8px;border-bottom:1px solid var(--line)}.records th{color:var(--muted);font-size:12px}
+footer{margin-top:25px;color:#718198;font-size:12px;line-height:1.7}
+@media(max-width:520px){.grid{grid-template-columns:1fr}.panel{padding:17px}}
+</style>
+</head>
+<body><main class="wrap">
+<header><div class="brand">潔承汽車</div><span class="tag">監理里程查詢</span></header>
+<h1>車輛歷史里程查詢</h1>
+<p>輸入車牌與出廠年份，系統預計依序測試 1～12 月，取得監理服務回傳的最近兩次定檢里程資料。</p>
+<section class="panel">
+<div class="grid">
+<div class="field"><label for="plate">車牌號碼</label><input id="plate" maxlength="10" placeholder="例如 ABC-1234" autocomplete="off"></div>
+<div class="field"><label for="year">出廠年份</label><select id="year"></select></div>
+</div>
+<button id="start">開始測試 12 個月份</button>
+<div class="note">目前正在建置官方資料連線。未完成連線前，不會送出測試或顯示虛構里程。</div>
+<div id="status" class="status" role="status" aria-live="polite">等待官方查詢服務完成設定。</div>
+<div class="progress"><div id="bar" class="bar"></div></div>
+<div class="muted" id="progressText">尚未開始</div>
+<div class="result" id="result">
+<h3>監理查詢結果</h3>
+<table class="records"><thead><tr><th>檢驗日期</th><th>里程（公里）</th></tr></thead><tbody id="rows"></tbody></table>
+</div>
+</section>
+<footer>資料來源預定採用交通部公路局監理服務之車輛定檢里程資料。官方服務目前提供最近兩次檢驗里程，並非完整逐年行駛紀錄。查詢結果以官方回傳內容為準。</footer>
+</main>
+<script>
+const yearSelect=document.getElementById('year');
+const now=new Date().getFullYear();
+for(let y=now;y>=1990;y--){const o=document.createElement('option');o.value=y;o.textContent=y+' 年';yearSelect.appendChild(o);}
+const plate=document.getElementById('plate'),start=document.getElementById('start'),status=document.getElementById('status');
+start.addEventListener('click',()=>{
+ const value=plate.value.trim().toUpperCase().replace(/[\s-]/g,'');
+ if(!/^[A-Z0-9]{2,8}$/.test(value)){status.textContent='請輸入正確的車牌號碼。';plate.focus();return;}
+ status.textContent='目前尚未連接官方監理查詢服務，因此暫時無法安全測試 1～12 月。待官方查詢介面確認並完成後端設定後，即可啟用。';
+ document.getElementById('progressText').textContent='尚未送出查詢';
+});
+</script>
+</body></html>
